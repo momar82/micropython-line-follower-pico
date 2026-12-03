@@ -1,65 +1,93 @@
+<div align="center">
+
+![MicroPython Line Follower Banner](docs/images/banner.svg)
+
 # 🚀 MicroPython Line Follower Robot with Raspberry Pi Pico
 
-## 📌 About This Project
-This step-by-step guide will help you build a **black-line follower robot** with **obstacle avoidance** using **Raspberry Pi Pico** and **MicroPython**. No prior electronics or Python experience needed!
+### Step-by-Step STEM Guide to Building an Autonomous Black-Line Follower with Ultrasonic Obstacle Avoidance & I2C LCD Telemetry
 
-👩‍🎓 **Perfect for:**
-- School students & beginners 🏫
-- Robotics enthusiasts 🤖
-- STEM learners 🚀
+[![MicroPython](https://img.shields.io/badge/Language-MicroPython-2B2728?style=for-the-badge&logo=micropython&logoColor=white)](https://micropython.org/)
+[![Raspberry Pi Pico](https://img.shields.io/badge/Board-Raspberry%20Pi%20Pico-10B981?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/products/raspberry-pi-pico/)
+[![IDE](https://img.shields.io/badge/IDE-Thonny-0EA5E9?style=for-the-badge)](https://thonny.org/)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-10B981?style=for-the-badge)](LICENSE)
+
+[About](#-about-this-project) • [Control Flowchart](#-robot-control-flowchart) • [Hardware](#-required-components) • [Curriculum](#-tutorial-structure) • [Quick Start](#-quick-start) • [Author](#-author--license)
+
+</div>
 
 ---
 
-## 🏎️ What You'll Learn
-✅ How to set up **Raspberry Pi Pico** with Thonny  
-✅ Basics of **MicroPython** programming  
-✅ Controlling **motors & sensors** (IR, Ultrasonic)  
-✅ Using **PWM, LCD display, and ADC**  
-✅ Writing a full **line-following & obstacle avoidance** program  
+## 📌 About This Project
+
+This beginner-friendly, step-by-step robotics curriculum teaches students and makers how to design, wire, and program an autonomous **black-line follower robot** with **ultrasonic obstacle avoidance** using a **Raspberry Pi Pico** and **MicroPython** — no prior electronics or Python experience required!
+
+### What You'll Learn
+- Setting up **Raspberry Pi Pico** with **Thonny IDE** and flashing MicroPython
+- Fundamentals of electronics: LEDs, push buttons, potentiometers, and battery power
+- **DC motor driving & PWM speed control**
+- Reading **Infrared (IR) reflectance sensors**, **Ultrasonic sonar**, and **ADC** inputs
+- Displaying live status telemetry on a **16×2 I2C LCD screen**
+- Combining line following and obstacle avoidance into a clean real-time control loop
+
+---
+
+## 🗺️ Robot Control Flowchart
+
+```mermaid
+flowchart TD
+    START["Power ON • Initialize Pico GPIO, PWM, IR, Ultrasonic & I2C LCD"] --> DIST{"Ultrasonic Distance<br/>< Safe Threshold?"}
+    DIST -->|"Yes (Obstacle!)"| STOP["🛑 Stop Motors • Alert on LCD<br/>Avoid / Wait Until Clear"] --> DIST
+    DIST -->|"No (Path Clear)"| IR{"Read Left & Right<br/>IR Line Sensors"}
+    IR -->|"Both on White / Centered"| FWD["⬆️ Drive Forward (PWM)"]
+    IR -->|"Left IR Sees Black"| LEFT["⬅️ Steer Left (Slow Left Motor)"]
+    IR -->|"Right IR Sees Black"| RIGHT["➡️ Steer Right (Slow Right Motor)"]
+    IR -->|"Both See Black (Stop/Cross)"| CHECK["⏸️ Slow / Check Junction"]
+    FWD --> LCD["📟 Update 16×2 I2C LCD Status"] --> DIST
+    LEFT --> LCD
+    RIGHT --> LCD
+    CHECK --> LCD
+```
 
 ---
 
 ## 🛠️ Required Components
-🔹 **Raspberry Pi Pico** (or Pico W)  
-🔹 **2x Geared DC Motors** + Motor Driver  
-🔹 **2x IR Sensors** (for line following)  
-🔹 **Ultrasonic Sensor** (for obstacle avoidance)  
-🔹 **16x2 LCD Display (I2C)**  
-🔹 **LEDs, Buttons, Potentiometer**  
-🔹 **2x 3.7V Li-ion Batteries + Battery Holder with Jack Head**  
-🔹 **Breadboard**  
-🔹 **Breadboard Power Module**  
-🔹 **Chassis: Cardboard or Foam Board**  
+
+| Component | Quantity | Purpose |
+|---|---:|---|
+| **Raspberry Pi Pico** (or Pico W) | 1 | MicroPython microcontroller brain |
+| **Geared DC Motors + H-Bridge Motor Driver** | 2 + 1 | Differential-drive locomotion (PWM speed control) |
+| **IR Line Tracking Sensors** | 2 | Left & right black-line detection |
+| **HC-SR04 Ultrasonic Sensor** | 1 | Front obstacle distance sensing |
+| **16×2 I2C LCD Display** | 1 | Live speed, sensor & obstacle telemetry |
+| **LEDs, Push Buttons & Potentiometer** | Assorted | Beginner electronics exercises & speed tuning |
+| **3.7 V Li-ion Batteries + Holder + Breadboard Power Module** | 2 + 1 | Portable dual-rail robot power |
+| **Breadboard + Chassis (Cardboard / Foam Board)** | 1 | Rapid prototyping platform |
 
 ---
 
 ## 📖 Tutorial Structure
-1️⃣ **Setting Up Raspberry Pi Pico with Thonny**  
-2️⃣ **Basic Electronics: LEDs, Buttons, and Power Supply**  
-3️⃣ **Motor Control and PWM**  
-4️⃣ **Using Sensors (IR & Ultrasonic)**  
-5️⃣ **Displaying Data on LCD**  
-6️⃣ **Writing the Full Line-Following & Obstacle Avoidance Code**  
+
+1. **Module 1** — Setting Up Raspberry Pi Pico with Thonny IDE
+2. **Module 2** — Basic Electronics: LEDs, Buttons & Safe Power Supply
+3. **Module 3** — Motor Control & PWM Speed Regulation
+4. **Module 4** — Interfacing IR Line Sensors & Ultrasonic Sonar
+5. **Module 5** — Adding a 16×2 I2C LCD Display & Potentiometer ADC Tuning
+6. **Module 6** — Full Autonomous Line-Following + Obstacle-Avoidance Integration
 
 ---
 
-## 🎯 Getting Started
-1. **Clone the repository**
-   ```sh
+## 🚀 Quick Start
+
+1. Install [**Thonny IDE**](https://thonny.org/) on Windows, macOS, or Linux.
+2. Hold the **BOOTSEL** button on your Raspberry Pi Pico, connect via USB, and install the latest **MicroPython** firmware directly inside Thonny (*Tools → Options → Interpreter → MicroPython (Raspberry Pi Pico)*).
+3. Clone this repository to follow along with the guided tutorials:
+   ```bash
    git clone https://github.com/momar82/micropython-line-follower-pico.git
-   cd micropython-line-follower-pico
    ```
-2. **Follow the step-by-step tutorials** in the `docs/` folder.
-3. **Start coding and have fun!** 🚀
 
 ---
 
-## 🤝 Contributions
-Want to improve this guide? Feel free to **fork**, **open issues**, or submit **pull requests**.
+## 👤 Author & License
 
----
-
-## 📢 Stay Connected
-🌍 Follow for updates and more tutorials!
-
-Happy building! 🤖✨
+- **Author**: **Dr. Mohammed Salameh** — GitHub [@momar82](https://github.com/momar82) · 📧 `m.omar82@gmail.com`
+- **License**: Released under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
